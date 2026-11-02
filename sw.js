@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pega-calc-v2026-v39';
+const CACHE_NAME = 'pega-calc-v2026-v40';
 const urlsToCache = [
   './',
   './index.html',

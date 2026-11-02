@@ -94,11 +94,12 @@
         </div>
       </div>
 
+      <!-- Cliente -->
       <div class="space-y-1">
         <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Cliente</label>
         <div class="flex gap-2">
           <select id="cliente-select" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400">
-            <option value="">-- Seleccionar o agregar cliente --</option>
+            <option value="">-- Seleccionar cliente --</option>
             <option value="__NUEVO__">+ Agregar nuevo cliente...</option>
           </select>
           <input type="text" id="cliente-input" placeholder="Nombre de nuevo cliente" class="hidden w-full bg-slate-50 dark:bg-slate-900 border border-indigo-400 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400">
@@ -106,11 +107,12 @@
         </div>
       </div>
 
+      <!-- Proyecto -->
       <div class="space-y-1">
         <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Proyecto</label>
         <div class="flex gap-2">
           <select id="proyecto-select" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400">
-            <option value="">-- Seleccionar o agregar proyecto --</option>
+            <option value="">-- Seleccionar proyecto --</option>
             <option value="__NUEVO__">+ Agregar nuevo proyecto...</option>
           </select>
           <input type="text" id="proyecto-input" placeholder="Ej: Valla Exterior" class="hidden w-full bg-slate-50 dark:bg-slate-900 border border-indigo-400 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400">
@@ -118,34 +120,86 @@
         </div>
       </div>
 
-      <div class="space-y-1">
-        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Material</label>
-        <div class="flex gap-2">
-          <select id="material-select" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400">
-            <option value="">-- Seleccionar o agregar material --</option>
-            <option value="__NUEVO__">+ Agregar nuevo material...</option>
-          </select>
-          <input type="text" id="material-input" placeholder="Ej: Vinilo Microperforado" class="hidden w-full bg-slate-50 dark:bg-slate-900 border border-indigo-400 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400">
-          <button type="button" id="btn-cancel-material" class="hidden bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 px-3 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 font-bold">✕</button>
+      <!-- FILA 1 (CAJAS ROJAS): Material Nro 1, Material Nro 2, Otros -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Material Nro 1 -->
+        <div class="space-y-1">
+          <label class="block text-xs font-semibold text-rose-500 dark:text-rose-400">Material Nro 1</label>
+          <div class="flex gap-1.5">
+            <select id="material1-select" class="w-full bg-slate-50 dark:bg-slate-900 border border-rose-300 dark:border-rose-900/60 rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-400">
+              <option value="">-- Seleccionar Material 1 --</option>
+              <option value="__NUEVO__">+ Agregar nuevo material...</option>
+            </select>
+            <input type="text" id="material1-input" placeholder="Nuevo material" class="hidden w-full bg-slate-50 dark:bg-slate-900 border border-rose-400 rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400">
+            <button type="button" id="btn-cancel-material1" class="hidden bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 px-2 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 font-bold">✕</button>
+          </div>
+        </div>
+
+        <!-- Material Nro 2 -->
+        <div class="space-y-1">
+          <label class="block text-xs font-semibold text-rose-500 dark:text-rose-400">Material Nro 2</label>
+          <div class="flex gap-1.5">
+            <select id="material2-select" class="w-full bg-slate-50 dark:bg-slate-900 border border-rose-300 dark:border-rose-900/60 rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-400">
+              <option value="">-- Seleccionar Material 2 --</option>
+              <option value="__NUEVO__">+ Agregar nuevo material...</option>
+            </select>
+            <input type="text" id="material2-input" placeholder="Nuevo material" class="hidden w-full bg-slate-50 dark:bg-slate-900 border border-rose-400 rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400">
+            <button type="button" id="btn-cancel-material2" class="hidden bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 px-2 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 font-bold">✕</button>
+          </div>
+        </div>
+
+        <!-- Otros -->
+        <div class="space-y-1">
+          <label class="block text-xs font-semibold text-rose-500 dark:text-rose-400">Otros</label>
+          <div class="flex gap-1.5">
+            <select id="otros-select" class="w-full bg-slate-50 dark:bg-slate-900 border border-rose-300 dark:border-rose-900/60 rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-400">
+              <option value="">-- Seleccionar Opción --</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Viáticos">Viáticos</option>
+              <option value="__NUEVO__">+ Agregar nuevo dato...</option>
+            </select>
+            <input type="text" id="otros-input" placeholder="Nuevo concepto" class="hidden w-full bg-slate-50 dark:bg-slate-900 border border-rose-400 rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400">
+            <button type="button" id="btn-cancel-otros" class="hidden bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 px-2 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 font-bold">✕</button>
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
+      <!-- FILA 2 (CAJAS AMARILLAS): Precio Nro 1, Precio Nro 2, Precio Otros y Precio Total M2 -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1">
         <div class="space-y-1">
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Base del Diseño (m)</label>
-          <input type="text" inputmode="decimal" id="anchoMaterial" placeholder="0,00" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          <label class="block text-xs font-semibold text-amber-500 dark:text-amber-400">Precio Nro 1 (M²)</label>
+          <input type="text" inputmode="decimal" id="precio1" placeholder="0,00 $" class="w-full bg-slate-50 dark:bg-slate-900 border border-amber-300 dark:border-amber-900/60 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
         </div>
         <div class="space-y-1">
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Altura del Diseño (m)</label>
-          <input type="text" inputmode="decimal" id="altoMaterial" placeholder="0,00" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          <label class="block text-xs font-semibold text-amber-500 dark:text-amber-400">Precio Nro 2 (M²)</label>
+          <input type="text" inputmode="decimal" id="precio2" placeholder="0,00 $" class="w-full bg-slate-50 dark:bg-slate-900 border border-amber-300 dark:border-amber-900/60 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-semibold text-amber-500 dark:text-amber-400">Precio Otros</label>
+          <input type="text" inputmode="decimal" id="precioOtros" placeholder="0,00 $" class="w-full bg-slate-50 dark:bg-slate-900 border border-amber-300 dark:border-amber-900/60 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-emerald-600 dark:text-emerald-400">Precio Total M²</label>
+          <div class="w-full bg-slate-900 border border-emerald-500/50 rounded-xl px-3 py-2 text-xs font-bold text-emerald-400 font-mono text-center shadow-inner flex items-center justify-center">
+            <span id="display-precio-total-m2">$ 0,00</span>
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
+      <!-- FILA 3 (CAJAS VERDES): Base Material 1, Altura Material 1, Base del Plotter -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
         <div class="space-y-1">
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Ancho Útil del Plotter (m)</label>
+          <label class="block text-xs font-semibold text-emerald-600 dark:text-emerald-400">Base Material Nro 1 (m)</label>
+          <input type="text" inputmode="decimal" id="anchoMaterial" placeholder="0,00" class="w-full bg-slate-50 dark:bg-slate-900 border border-emerald-300 dark:border-emerald-900/60 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-semibold text-emerald-600 dark:text-emerald-400">Altura Material Nro 1 (m)</label>
+          <input type="text" inputmode="decimal" id="altoMaterial" placeholder="0,00" class="w-full bg-slate-50 dark:bg-slate-900 border border-emerald-300 dark:border-emerald-900/60 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-semibold text-emerald-600 dark:text-emerald-400">Base del Plotter (m)</label>
           <div class="flex gap-2">
-            <select id="anchoPlotter-select" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <select id="anchoPlotter-select" class="w-full bg-slate-50 dark:bg-slate-900 border border-emerald-300 dark:border-emerald-900/60 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-400">
               <option value="">-- Seleccionar Ancho --</option>
               <option value="1.37">1,37</option>
               <option value="2.20">2,20</option>
@@ -153,13 +207,9 @@
               <option value="3.20">3,20</option>
               <option value="__NUEVO__">+ Otro ancho...</option>
             </select>
-            <input type="text" inputmode="decimal" id="anchoPlotter-input" placeholder="Ej: 1,50" class="hidden w-full bg-slate-50 dark:bg-slate-900 border border-indigo-400 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <input type="text" inputmode="decimal" id="anchoPlotter-input" placeholder="Ej: 1,50" class="hidden w-full bg-slate-50 dark:bg-slate-900 border border-emerald-400 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400">
             <button type="button" id="btn-cancel-anchoPlotter" class="hidden bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 px-3 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 font-bold">✕</button>
           </div>
-        </div>
-        <div class="space-y-1">
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Precio por M² ($)</label>
-          <input type="text" inputmode="decimal" id="costoMaterial" placeholder="0,00" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400">
         </div>
       </div>
 
@@ -239,14 +289,13 @@
       </div>
     </section>
 
-    <!-- Consulta de Cotizaciones con Sincronización en la Nube -->
+    <!-- Consulta de Cotizaciones -->
     <section class="bg-white/80 dark:bg-slate-800/90 border border-indigo-100 dark:border-slate-700 p-5 sm:p-6 rounded-2xl shadow-sm space-y-4 backdrop-blur-md">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-indigo-100 dark:border-slate-700 pb-3">
         <div class="flex items-center gap-2 text-indigo-700 dark:text-indigo-400 font-semibold text-sm tracking-wider uppercase">
           <i data-lucide="history" class="w-4 h-4"></i>
           <span>Consulta de Cotizaciones (Sincronizado)</span>
         </div>
-        <!-- Botón Borrar Datos Total -->
         <button id="btn-borrar-todo-db" type="button" title="Borrar todos los registros de la Base de Datos" class="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 rounded-xl transition flex items-center gap-2 text-xs font-semibold w-fit">
           <i data-lucide="trash-2" class="w-4 h-4"></i>
           <span>Borrar Datos Total</span>
@@ -267,7 +316,7 @@
               <th class="p-2.5 rounded-l-lg">N° Cotización / Fecha</th>
               <th class="p-2.5">Cliente</th>
               <th class="p-2.5">Proyecto</th>
-              <th class="p-2.5">Material</th>
+              <th class="p-2.5">Material N°1</th>
               <th class="p-2.5 text-right">Precio M² ($)</th>
               <th class="p-2.5 text-center">Tiras</th>
               <th class="p-2.5 text-right font-bold">Total ($)</th>

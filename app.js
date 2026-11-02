@@ -1,7 +1,7 @@
 import { supabase, guardarCotizacionCloud, sincronizarDesdeCloud } from './supabase-config.js';
 
 const db = new Dexie('CalculadoraPegaDB');
-db.version(7).stores({
+db.version(8).stores({
   cotizaciones: '++id, nroCotizacion, cliente, proyecto, material, totalUSD, totalBsEUR, fecha',
   catalogos: '++id, tipo, valor'
 });
@@ -13,7 +13,7 @@ let siguienteCotizacionCodigo = 'COTZ-000001';
 
 function parsearFloatVE(valor) {
   if (!valor) return 0;
-  let str = String(valor).trim();
+  let str = String(valor).replace(/\$/g, '').trim();
   if (str.includes(',') && str.includes('.')) {
     str = str.replace(/\./g, '').replace(',', '.');
   } else if (str.includes(',')) {
@@ -129,7 +129,17 @@ function calcularCotizacion() {
     anchoPlotter = parsearFloatVE(inputPlotter.value);
   }
 
-  const precioM2 = parsearFloatVE(document.getElementById('costoMaterial')?.value);
+  // Precios individuales y sumatoria Precio Total M2
+  const p1 = parsearFloatVE(document.getElementById('precio1')?.value);
+  const p2 = parsearFloatVE(document.getElementById('precio2')?.value);
+  const pOtros = parsearFloatVE(document.getElementById('precioOtros')?.value);
+  
+  const precioTotalM2 = p1 + p2 + pOtros;
+
+  const displayTotalM2 = document.getElementById('display-precio-total-m2');
+  if (displayTotalM2) {
+    displayTotalM2.textContent = `$ ${formatearNumeroVE(precioTotalM2, 2)}`;
+  }
 
   let tirasTeoricas = 0;
   let piezasPorTira = 0;
@@ -149,7 +159,8 @@ function calcularCotizacion() {
     areaM2 = (altoMat * anchoPlotter) * piezasPorTira;
   }
 
-  const totalUSD = areaM2 * precioM2;
+  // Presupuesto Total a Autorizar basado en la sumatoria de precios m2
+  const totalUSD = areaM2 * precioTotalM2;
   const totalBsUSD = totalUSD * tasaUSD_BCV;
   const totalBsEUR = totalUSD * tasaEUR_BCV;
 
@@ -163,23 +174,38 @@ function calcularCotizacion() {
   document.getElementById('res-precio-bs-eur').textContent = `Bs. ${formatearNumeroVE(totalBsEUR, 2)}`;
 
   return {
-    anchoMat, altoMat, anchoPlotter, costoMaterial: precioM2, areaM2,
+    anchoMat, altoMat, anchoPlotter, costoMaterial: precioTotalM2, areaM2,
+    p1, p2, pOtros, precioTotalM2,
     tirasTeoricas, piezasPorTira, metrosLineales, totalUSD, totalBsUSD, totalBsEUR,
     tasaUSD: tasaUSD_BCV, tasaEUR: tasaEUR_BCV
   };
 }
 
 async function cargarCatalogosSelects() {
-  const campos = ['cliente', 'proyecto', 'material'];
+  const campos = ['cliente', 'proyecto', 'material1', 'material2', 'otros'];
   for (const campo of campos) {
     const selectEl = document.getElementById(`${campo}-select`);
     if (!selectEl) continue;
 
-    const items = await db.catalogos.where('tipo').equals(campo).toArray();
-    selectEl.innerHTML = `
-      <option value="">-- Seleccionar ${campo} --</option>
-      <option value="__NUEVO__">+ Agregar nuevo ${campo}...</option>
-    `;
+    const tipoCatalogo = campo.startsWith('material') ? 'material' : campo;
+    const items = await db.catalogos.where('tipo').equals(tipoCatalogo).toArray();
+    
+    let defaultHtml = `<option value="">-- Seleccionar --</option>`;
+    if (campo === 'otros') {
+      defaultHtml = `
+        <option value="">-- Seleccionar Opción --</option>
+        <option value="Transporte">Transporte</option>
+        <option value="Viáticos">Viáticos</option>
+        <option value="__NUEVO__">+ Agregar nuevo dato...</option>
+      `;
+    } else {
+      defaultHtml = `
+        <option value="">-- Seleccionar --</option>
+        <option value="__NUEVO__">+ Agregar nuevo...</option>
+      `;
+    }
+
+    selectEl.innerHTML = defaultHtml;
 
     items.forEach(item => {
       const opt = document.createElement('option');
@@ -231,15 +257,17 @@ async function obtenerValorCampoYGuardar(campo) {
     valor = inputEl.value.trim();
   }
 
+  const tipoCat = campo.startsWith('material') ? 'material' : campo;
+
   if (valor && valor !== '__NUEVO__' && campo !== 'anchoPlotter') {
-    const existe = await db.catalogos.where({ tipo: campo, valor: valor }).first();
+    const existe = await db.catalogos.where({ tipo: tipoCat, valor: valor }).first();
     if (!existe) {
-      await db.catalogos.add({ tipo: campo, valor: valor });
+      await db.catalogos.add({ tipo: tipoCat, valor: valor });
       await cargarCatalogosSelects();
     }
   }
 
-  return valor || (campo === 'cliente' ? 'Consumidor Final' : campo === 'proyecto' ? 'General' : campo === 'anchoPlotter' ? '1.37' : 'Vinilo');
+  return valor || 'N/A';
 }
 
 async function renderizarTablaRegistros(filtro = '') {
@@ -251,7 +279,6 @@ async function renderizarTablaRegistros(filtro = '') {
 
   if (filtro) {
     const term = filtro.toLowerCase();
-    // Búsqueda operativa exclusiva por N° de Cotización o Cliente
     registros = registros.filter(r => {
       const codigoCotizacion = (r.nro_cotizacion || r.nroCotizacion || `COTZ-${String(r.id || 0).padStart(6, '0')}`).toLowerCase();
       const clienteNombre = (r.cliente || '').toLowerCase();
@@ -287,7 +314,7 @@ async function renderizarTablaRegistros(filtro = '') {
         </td>
         <td class="p-2.5 font-medium text-slate-800 dark:text-slate-200">${r.cliente || 'Consumidor Final'}</td>
         <td class="p-2.5 text-slate-600 dark:text-slate-300">${r.proyecto || 'General'}</td>
-        <td class="p-2.5 text-indigo-600 dark:text-indigo-300">${r.material || 'N/A'}</td>
+        <td class="p-2.5 text-indigo-600 dark:text-indigo-300">${r.material || r.material1 || 'N/A'}</td>
         <td class="p-2.5 text-right font-mono">$ ${formatearNumeroVE(r.costo_material || r.costoMaterial || 0, 2)}</td>
         <td class="p-2.5 text-center font-bold text-indigo-600 dark:text-indigo-400">${r.piezas_por_tira || r.piezasPorTira || 0}</td>
         <td class="p-2.5 text-right font-bold text-slate-800 dark:text-slate-100">$ ${formatearNumeroVE(r.total_usd || r.totalUSD || 0, 2)}</td>
@@ -338,16 +365,24 @@ window.editarRegistro = async function(id) {
     const proyectoSel = document.getElementById('proyecto-select');
     if (proyectoSel) proyectoSel.value = reg.proyecto || '';
 
-    const materialSel = document.getElementById('material-select');
-    if (materialSel) materialSel.value = reg.material || '';
+    const mat1Sel = document.getElementById('material1-select');
+    if (mat1Sel) mat1Sel.value = reg.material1 || reg.material || '';
+
+    const mat2Sel = document.getElementById('material2-select');
+    if (mat2Sel) mat2Sel.value = reg.material2 || '';
+
+    const otrosSel = document.getElementById('otros-select');
+    if (otrosSel) otrosSel.value = reg.otros || '';
+
+    document.getElementById('precio1').value = formatearNumeroVE(reg.precio1 || 0, 2);
+    document.getElementById('precio2').value = formatearNumeroVE(reg.precio2 || 0, 2);
+    document.getElementById('precioOtros').value = formatearNumeroVE(reg.precioOtros || 0, 2);
 
     document.getElementById('anchoMaterial').value = formatearNumeroVE(reg.ancho_material || reg.anchoMaterial || 0, 2);
     document.getElementById('altoMaterial').value = formatearNumeroVE(reg.alto_material || reg.altoMaterial || 0, 2);
     
     const plotterSel = document.getElementById('anchoPlotter-select');
     if (plotterSel) plotterSel.value = String(reg.ancho_plotter || reg.anchoPlotter || 1.37);
-
-    document.getElementById('costoMaterial').value = formatearNumeroVE(reg.costo_material || reg.costoMaterial || 0, 2);
 
     calcularCotizacion();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -379,17 +414,9 @@ async function descargarCotizacionExcel() {
 
   const res = calcularCotizacion();
 
-  const clienteSelect = document.getElementById('cliente-select');
-  const clienteInput = document.getElementById('cliente-input');
-  const cliente = (clienteInput && !clienteInput.classList.contains('hidden')) ? clienteInput.value : (clienteSelect?.value || 'Consumidor Final');
-
-  const proyectoSelect = document.getElementById('proyecto-select');
-  const proyectoInput = document.getElementById('proyecto-input');
-  const proyecto = (proyectoInput && !proyectoInput.classList.contains('hidden')) ? proyectoInput.value : (proyectoSelect?.value || 'Proyecto General');
-
-  const materialSelect = document.getElementById('material-select');
-  const materialInput = document.getElementById('material-input');
-  const material = (materialInput && !materialInput.classList.contains('hidden')) ? materialInput.value : (materialSelect?.value || 'Material Estándar');
+  const clienteVal = await obtenerValorCampoYGuardar('cliente');
+  const proyectoVal = await obtenerValorCampoYGuardar('proyecto');
+  const material1Val = await obtenerValorCampoYGuardar('material1');
 
   const nroCotizacion = siguienteCotizacionCodigo;
   const fechaActual = new Date().toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -427,12 +454,12 @@ async function descargarCotizacionExcel() {
   worksheet.getCell('A4').font = { name: 'Arial', size: 10, bold: true, color: { argb: '1E1B4B' } };
   worksheet.getCell('A4').fill = sectionFill;
 
-  worksheet.getRow(5).values = ['Cliente', cliente, '', 'Proyecto', proyecto];
-  worksheet.getRow(6).values = ['Material Seleccionado', material, '', '', ''];
+  worksheet.getRow(5).values = ['Cliente', clienteVal, '', 'Proyecto', proyectoVal];
+  worksheet.getRow(6).values = ['Material Nro 1', material1Val, '', '', ''];
   worksheet.addRow([]);
 
   worksheet.mergeCells('A8:E8');
-  worksheet.getCell('A8').value = '⚙️ PARÁMETROS DE PRODUCCIÓN';
+  worksheet.getCell('A8').value = '⚙️ PARÁMETROS DE PRODUCCIÓN Y PRECIOS';
   worksheet.getCell('A8').font = { name: 'Arial', size: 10, bold: true, color: { argb: '1E1B4B' } };
   worksheet.getCell('A8').fill = sectionFill;
 
@@ -440,10 +467,10 @@ async function descargarCotizacionExcel() {
   ['A9', 'B9', 'C9', 'D9', 'E9'].forEach(c => worksheet.getCell(c).fill = resultHeaderFill);
 
   const parametrosData = [
-    ['Base del Diseño', res.anchoMat, 'm', 'Base del diseño'],
-    ['Altura del Diseño', res.altoMat, 'm', 'Altura del diseño'],
-    ['Ancho Útil Plotter', res.anchoPlotter, 'm', 'Ancho útil de bobina'],
-    ['Precio por M²', res.costoMaterial, '$ / m²', 'Costo por m²']
+    ['Base Material Nro 1', res.anchoMat, 'm', 'Base del diseño'],
+    ['Altura Material Nro 1', res.altoMat, 'm', 'Altura del diseño'],
+    ['Base del Plotter', res.anchoPlotter, 'm', 'Ancho útil de bobina'],
+    ['Precio Total M²', res.precioTotalM2, '$ / m²', 'Precio combinado']
   ];
 
   parametrosData.forEach((rowVals, idx) => {
@@ -583,9 +610,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   await cargarCatalogosSelects();
   await renderizarTablaRegistros();
 
-  ['cliente', 'proyecto', 'material', 'anchoPlotter'].forEach(configurarSelectorDinamico);
+  ['cliente', 'proyecto', 'material1', 'material2', 'otros', 'anchoPlotter'].forEach(configurarSelectorDinamico);
 
-  ['anchoMaterial', 'altoMaterial', 'costoMaterial'].forEach(id => {
+  ['anchoMaterial', 'altoMaterial', 'precio1', 'precio2', 'precioOtros'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', calcularCotizacion);
   });
 
@@ -604,18 +631,26 @@ document.addEventListener('DOMContentLoaded', async () => {
       const editId = document.getElementById('edit-id').value;
       const clienteVal = await obtenerValorCampoYGuardar('cliente');
       const proyectoVal = await obtenerValorCampoYGuardar('proyecto');
-      const materialVal = await obtenerValorCampoYGuardar('material');
+      const material1Val = await obtenerValorCampoYGuardar('material1');
+      const material2Val = await obtenerValorCampoYGuardar('material2');
+      const otrosVal = await obtenerValorCampoYGuardar('otros');
       const anchoPlotterVal = await obtenerValorCampoYGuardar('anchoPlotter');
 
       const cotizacionData = {
         nroCotizacion: siguienteCotizacionCodigo,
         cliente: clienteVal,
         proyecto: proyectoVal,
-        material: materialVal,
+        material: material1Val,
+        material1: material1Val,
+        material2: material2Val,
+        otros: otrosVal,
+        precio1: resultados.p1,
+        precio2: resultados.p2,
+        precioOtros: resultados.pOtros,
         anchoMaterial: parsearFloatVE(document.getElementById('anchoMaterial')?.value),
         altoMaterial: parsearFloatVE(document.getElementById('altoMaterial')?.value),
         anchoPlotter: parsearFloatVE(anchoPlotterVal),
-        costoMaterial: parsearFloatVE(document.getElementById('costoMaterial')?.value),
+        costoMaterial: resultados.precioTotalM2,
         ...resultados,
         fecha: new Date().toISOString()
       };
@@ -624,7 +659,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         await supabase.from('cotizaciones').update({
           cliente: cotizacionData.cliente,
           proyecto: cotizacionData.proyecto,
-          material: cotizacionData.material,
+          material: cotizacionData.material1,
           ancho_material: cotizacionData.anchoMat,
           alto_material: cotizacionData.altoMat,
           ancho_plotter: cotizacionData.anchoPlotter,
@@ -656,7 +691,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('btn-export-excel')?.addEventListener('click', descargarCotizacionExcel);
 
-  // Funcionalidad Borrar Datos Total con confirmación previa
   document.getElementById('btn-borrar-todo-db')?.addEventListener('click', async () => {
     if (confirm('⚠️ ¿Estás completamente seguro de borrar TODOS los datos de la Base de Datos? Esta acción eliminará todo el historial local y de la nube.')) {
       try {
